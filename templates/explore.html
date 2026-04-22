@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    /* ── Variables de tema ── */
+    :root {
+        --explore-accent: #0d6efd;
+        --explore-accent-soft: #e8f0fe;
+        --explore-card-radius: 16px;
+        --explore-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    /* ── Encabezado de sección ── */
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1.2rem;
+    }
+    .section-header .section-icon {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+    .section-header h5 {
+        font-weight: 700;
+        margin: 0;
+        font-size: 1rem;
+        color: #1a1a2e;
+    }
+    .section-header small {
+        font-size: 0.75rem;
+        color: #888;
+    }
+
+    /* ── Tarjeta de usuario (amigos de amigos) ── */
+    .user-card {
+        background: #fff;
+        border-radius: var(--explore-card-radius);
+        box-shadow: var(--explore-shadow);
+        padding: 1.1rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .user-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(13,110,253,0.13);
+    }
+    .user-avatar {
+        width: 46px; height: 46px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #6ea8fe);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+    .mutual-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--explore-accent-soft);
+        color: var(--explore-accent);
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 20px;
+    }
+
+    /* ── Tarjeta fila (populares / activos) ── */
+    .rank-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: var(--explore-shadow);
+        padding: 0.75rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 0.6rem;
+        transition: transform 0.15s ease;
+    }
+    .rank-card:hover {
+        transform: translateX(4px);
+    }
+    .rank-number {
+        font-weight: 800;
+        color: #ddd;
+        font-size: 1.2rem;
+        width: 22px;
+        text-align: center;
+        flex-shrink: 0;
+    }
+    .rank-number.top { color: #0d6efd; }
+    .rank-bar-wrap {
+        flex: 1;
+    }
+    .rank-bar {
+        height: 5px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #0d6efd, #6ea8fe);
+        margin-top: 4px;
+        transition: width 0.6s ease;
+    }
+
+    /* ── Estadísticas del grafo ── */
+    .stat-box {
+        background: #fff;
+        border-radius: var(--explore-card-radius);
+        box-shadow: var(--explore-shadow);
+        padding: 1.2rem;
+        text-align: center;
+    }
+    .stat-box .stat-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: var(--explore-accent);
+        line-height: 1;
+    }
+    .stat-box .stat-label {
+        font-size: 0.72rem;
+        color: #888;
+        margin-top: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* ── Banner info Neo4j ── */
+    .neo4j-banner {
+        background: linear-gradient(135deg, #0d6efd 0%, #0050c8 100%);
+        border-radius: var(--explore-card-radius);
+        color: #fff;
+        padding: 1.2rem 1.4rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .neo4j-banner .neo4j-icon {
+        font-size: 2rem;
+        flex-shrink: 0;
+    }
+    .neo4j-banner p { margin: 0; font-size: 0.83rem; opacity: 0.9; }
+    .neo4j-banner strong { font-size: 0.95rem; }
+
+    /* ── Empty state ── */
+    .empty-state {
+        text-align: center;
+        padding: 2.5rem 1rem;
+        color: #aaa;
+    }
+    .empty-state i { font-size: 2.5rem; display: block; margin-bottom: 0.5rem; }
+</style>
+
+<!-- Título de página -->
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+        <h4 class="fw-bold mb-0" style="color:#1a1a2e;">
+            <i class="bi bi-compass me-2 text-primary"></i>Explorar RedCorp
+        </h4>
+        <p class="text-muted small mb-0">Descubre personas usando el grafo de relaciones</p>
+    </div>
+    <a href="/" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<!-- Banner explicativo Neo4j -->
+<div class="neo4j-banner">
+    <span class="neo4j-icon">🔗</span>
+    <div>
+        <strong>Potenciado por Neo4j Graph Database</strong>
+        <p>Las sugerencias se calculan recorriendo el grafo de relaciones: quién sigue a quién, 
+           quién le da like a los mismos posts, y qué tan conectados están en la red.</p>
+    </div>
+</div>
+
+<!-- Estadísticas generales de la red -->
+{% if network_stats %}
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="stat-number">{{ network_stats.total_users }}</div>
+            <div class="stat-label">Usuarios</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="stat-number">{{ network_stats.total_follows }}</div>
+            <div class="stat-label">Conexiones</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="stat-number">{{ network_stats.total_posts }}</div>
+            <div class="stat-label">Publicaciones</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="stat-box">
+            <div class="stat-number">{{ network_stats.total_likes }}</div>
+            <div class="stat-label">Me gusta</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+<!-- ─────────────────────────────────────────────────────────────────────
+     COLUMNA PRINCIPAL (ahora ocupa todo el ancho, ya que eliminamos
+     la columna derecha que contenía "Los más seguidos")
+   ───────────────────────────────────────────────────────────────────── -->
+<div class="row g-4">
+    <div class="col-12">
+
+        <!-- SECCIÓN: Amigos de amigos -->
+        <div class="section-header">
+            <div class="section-icon" style="background:#e8f0fe;">
+                <i class="bi bi-people-fill text-primary"></i>
+            </div>
+            <div>
+                <h5>Personas que quizás conozcas</h5>
+                <small>
+                    {% if user %}
+                        Usuarios a 2 saltos de distancia en el grafo — ordenados por amigos en común
+                    {% else %}
+                        Inicia sesión para ver sugerencias personalizadas
+                    {% endif %}
+                </small>
+            </div>
+        </div>
+
+        {% if not user %}
+        <div class="empty-state bg-white rounded-3 shadow-sm mb-4">
+            <i class="bi bi-lock"></i>
+            <p class="fw-semibold">Inicia sesión para ver personas que quizás conozcas</p>
+            <p class="small">Las sugerencias se calculan con tu grafo de relaciones en Neo4j.</p>
+        </div>
+
+        {% elif friends_of_friends %}
+        <div class="row g-3 mb-4">
+            {% for person in friends_of_friends %}
+            <div class="col-sm-6 col-md-4">
+                <div class="user-card">
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <div class="user-avatar">
+                            {{ person.username[0].upper() }}
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="fw-bold text-truncate" style="font-size:0.9rem;">@{{ person.username }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">
+                                {{ person.total_followers }} seguidores
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Badge de amigos en común (la magia del grafo) -->
+                    {% if person.mutual_friends > 0 %}
+                    <div class="mb-3">
+                        <span class="mutual-badge">
+                            <i class="bi bi-diagram-3"></i>
+                            {{ person.mutual_friends }} amigo{% if person.mutual_friends != 1 %}s{% endif %} en común
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    <a href="/follow/{{ person.username }}" class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold">
+                        <i class="bi bi-person-plus me-1"></i>Seguir
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <div class="empty-state bg-white rounded-3 shadow-sm mb-4">
+            <i class="bi bi-search"></i>
+            <p class="fw-semibold">No hay sugerencias por el momento</p>
+            <p class="small">Sigue a más personas para que Neo4j encuentre conexiones nuevas para ti.</p>
+        </div>
+        {% endif %}
+
+        <!-- ELIMINADO: SECCIÓN "Usuarios más activos" (estaba justo aquí) -->
+
+    </div><!-- /col-12 (antes col-lg-8) -->
+</div><!-- /row -->
+
+<!-- ELIMINADO: TODA LA COLUMNA DERECHA (col-lg-4) QUE CONTENÍA "Los más seguidos" -->
+
+{% endblock %}

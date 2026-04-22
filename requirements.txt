@@ -1,0 +1,4 @@
+flask==3.0.3
+neo4j==5.20.0
+faker==24.4.0
+datetime
